@@ -10,6 +10,11 @@ on:
         required: true
         type: string
 
+# Cancel the older run of this workflow when a new push makes it obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     permissions:
@@ -27,6 +32,7 @@ jobs:
           # cross-build already. Half as many jobs waiting on the macOS pool.
           - target: aarch64-apple-darwin x86_64-apple-darwin
             os: macos-15
+            name: apple
           - target: x86_64-pc-windows-msvc
             os: windows-2022
           # Windows XP and later, 32-bit
@@ -108,38 +114,39 @@ jobs:
           rustup target add ${{ matrix.platform.target }}
       - uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
         with:
-          key: ${{ matrix.profile }}-${{ matrix.platform.target }}
+          key: ${{ matrix.profile }}-${{ matrix.platform.name || matrix.platform.target }}
       - name: Build binary
         run: |
-          if [[ '${{ matrix.platform.target }}' == *-musleabi ]]; then
-            cross build --locked --bins ${{ matrix.profile == 'release' && '--release' || '' }} \
-              --target ${{ matrix.platform.target }} --no-default-features --features android-legacy
-          else
-            cargo build --locked --bins ${{ matrix.profile == 'release' && '--release' || '' }} \
-              --target ${{ matrix.platform.target }} ${{ matrix.platform.features && format('--no-default-features --features {0}', matrix.platform.features) || '' }}
-          fi
+          for target in ${{ matrix.platform.target }}; do
+            if [[ "$target" == *-musleabi ]]; then
+              cross build --locked --bins ${{ matrix.profile == 'release' && '--release' || '' }} \
+                --target "$target" --no-default-features --features android-legacy
+            else
+              cargo build --locked --bins ${{ matrix.profile == 'release' && '--release' || '' }} \
+                --target "$target" ${{ matrix.platform.features && format('--no-default-features --features {0}', matrix.platform.features) || '' }}
+            fi
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ matrix.profile }}-${{ matrix.platform.target }}
+          name: ${{ matrix.profile }}-${{ matrix.platform.name || matrix.platform.target }}
           path: |
-            target/${{ matrix.platform.target }}/debug/pcsc-rs
-            target/${{ matrix.platform.target }}/debug/pcsc-rs.exe
-            target/${{ matrix.platform.target }}/release/pcsc-rs
-            target/${{ matrix.platform.target }}/release/pcsc-rs.exe
+            target/*/debug/pcsc-rs
+            target/*/debug/pcsc-rs.exe
+            target/*/release/pcsc-rs
+            target/*/release/pcsc-rs.exe
           if-no-files-found: error
       - name: Upload to release
         if: ${{ inputs.tag-name && matrix.profile == 'release' }}
-        working-directory: target/${{ matrix.platform.target }}/release/
         run: |
-          if [ -e pcsc-rs.exe ]; then
-            filename="mimizk-rs-${{ inputs.tag-name }}-${{ matrix.platform.target }}.exe"
-            mv pcsc-rs.exe "$filename"
-            gh release upload ${{ inputs.tag-name }} "$filename"#${{ matrix.platform.target }} --clobber
-          else
-            filename="mimizk-rs-${{ inputs.tag-name }}-${{ matrix.platform.target }}"
-            mv pcsc-rs "$filename"
-            gh release upload ${{ inputs.tag-name }} "$filename"#${{ matrix.platform.target }} --clobber
-          fi
+          for target in ${{ matrix.platform.target }}; do
+            cd "target/$target/release"
+            ext=
+            [ -e pcsc-rs.exe ] && ext=.exe
+            filename="mimizk-rs-${{ inputs.tag-name }}-${target}${ext}"
+            mv "pcsc-rs${ext}" "$filename"
+            gh release upload ${{ inputs.tag-name }} "$filename"#$target --clobber
+            cd - > /dev/null
+          done
 
   library:
     permissions:
@@ -169,6 +176,7 @@ jobs:
             os: ubuntu-24.04-arm
           - target: aarch64-apple-darwin
             os: macos-15
+            name: apple
           - target: x86_64-pc-windows-msvc
             os: windows-2022
           # The XP build, on a current Windows
@@ -184,7 +192,7 @@ jobs:
           sparse-checkout: .github/e2e
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dev-${{ matrix.platform.target }}
+          name: dev-${{ matrix.platform.name || matrix.platform.target }}
           path: client
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -192,7 +200,7 @@ jobs:
       - run: python -m pip install websockets==17.2
       - name: Run the client against a stand-in server
         run: |
-          client=client/debug/pcsc-rs
+          client=client/${{ matrix.platform.target }}/debug/pcsc-rs
           [ -e "$client.exe" ] && client="$client.exe"
           chmod +x "$client"
           python .github/e2e/run.py --client "$client" --hostname "e2e-${{ matrix.platform.target }}"
@@ -228,10 +236,10 @@ jobs:
         run: |
           profile=$([ "$PROFILE" = release ] && echo release || echo debug)
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          cp "client/$profile/pcsc-rs" android/app/src/main/jniLibs/arm64-v8a/libpcsc.so
+          cp "client/aarch64-linux-android/$profile/pcsc-rs" android/app/src/main/jniLibs/arm64-v8a/libpcsc.so
           mkdir -p android/legacy/src/main/assets/bin/armeabi android/legacy/src/main/assets/bin/armeabi-v7a
-          cp "client-armv6/$profile/pcsc-rs" android/legacy/src/main/assets/bin/armeabi/pcsc-rs
-          cp "client-armv7/$profile/pcsc-rs" android/legacy/src/main/assets/bin/armeabi-v7a/pcsc-rs
+          cp "client-armv6/arm-unknown-linux-musleabi/$profile/pcsc-rs" android/legacy/src/main/assets/bin/armeabi/pcsc-rs
+          cp "client-armv7/armv7-unknown-linux-musleabi/$profile/pcsc-rs" android/legacy/src/main/assets/bin/armeabi-v7a/pcsc-rs
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin

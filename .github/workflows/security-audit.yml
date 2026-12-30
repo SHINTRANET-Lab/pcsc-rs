@@ -6,6 +6,10 @@ on:
       - '**/Cargo.lock'
   schedule:
     - cron: '0 0 * * *'
+# Cancel the older run of this workflow when a new push makes it obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   security_audit:
     runs-on: ubuntu-24.04

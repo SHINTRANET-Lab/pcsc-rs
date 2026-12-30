@@ -6,6 +6,11 @@ on:
 
 name: release-please
 
+# Cancel the older run of this workflow when a new push makes it obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GH_REPO: ${{ github.repository }}

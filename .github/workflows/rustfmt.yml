@@ -4,6 +4,11 @@ on:
   push:
     branches: ["**"]
 
+# Cancel the older run of this workflow when a new push makes it obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:

@@ -11,6 +11,11 @@ on:
 permissions:
   pull-requests: read
 
+# Cancel the older run of this workflow when a new push makes it obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   do-not-merge:
     name: '!!!'
