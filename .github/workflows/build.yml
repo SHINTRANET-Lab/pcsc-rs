@@ -9,6 +9,13 @@ on:
       tag-name:
         required: true
         type: string
+  # Start manually with a tag to (re)build and upload that release's binaries.
+  workflow_dispatch:
+    inputs:
+      tag-name:
+        description: Release tag to upload the built binaries to (e.g. v0.26.1)
+        required: true
+        type: string
 
 # Cancel the older run of this workflow when a new push makes it obsolete.
 concurrency:
