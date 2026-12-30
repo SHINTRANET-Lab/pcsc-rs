@@ -31,7 +31,7 @@ jobs:
           # Both Apple targets in one job: the runners are arm64, so x86_64 was a
           # cross-build already. Half as many jobs waiting on the macOS pool.
           - target: aarch64-apple-darwin x86_64-apple-darwin
-            os: macos-15
+            os: macos-26
             name: apple
           - target: x86_64-pc-windows-msvc
             os: windows-2022
@@ -183,7 +183,7 @@ jobs:
           - target: aarch64-unknown-linux-musl
             os: ubuntu-24.04-arm
           - target: aarch64-apple-darwin
-            os: macos-15
+            os: macos-26
             name: apple
           - target: x86_64-pc-windows-msvc
             os: windows-2022
