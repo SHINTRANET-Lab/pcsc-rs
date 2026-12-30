@@ -85,6 +85,14 @@ jobs:
           echo "AR_${lower}=$bin/llvm-ar" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_${upper}_LINKER=$bin/$clang" >> "$GITHUB_ENV"
           echo "$bin" >> "$GITHUB_PATH"
+      - name: Install NASM for the XP build
+        if: ${{ matrix.platform.features == 'xp' }}
+        run: |
+          # aws-lc-sys (through self_update/rustls) needs NASM for its assembly, and the
+          # windows-2022 image does not ship it. choco does not update PATH for later
+          # steps, so add its directory here.
+          choco install nasm -y --limit-output
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
       - name: Download VC-LTL5 and YY-Thunks for the XP build
         if: ${{ matrix.platform.features == 'xp' }}
         run: |
