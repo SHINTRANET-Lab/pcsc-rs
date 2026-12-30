@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.26.1](https://github.com/SHINTRANET-Lab/pcsc-rs/compare/v0.26.0...v0.26.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* audit_securty ([108accf](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/108accf6664b751fb00ca6ebcf0e8cd486a22816))
+* detect radeon GPUs ([ac8b565](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/ac8b565e32e42496a28793ce7c727c12e66ecb29))
+* macOS build ([477b381](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/477b38179fb324d14b2c7c3c2deed3fb4e8f6ae3))
+* macOS version ([cc5efd8](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/cc5efd8d244303acce276604042369d727fb30ef))
+* serde_json RUSTSEC ([9721c1d](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/9721c1dbbe826be9125cb5dda1351f9223dee64a))
+* xp build ([c06ea25](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/c06ea25fbbbb8227b1642477d15a229beaf95ee9))
+* xp build2 ([7d0bb6a](https://github.com/SHINTRANET-Lab/pcsc-rs/commit/7d0bb6ab4ee33f8d90daeec8cc9d0f6a8995eeb0))
+
 ## [0.26.0](https://github.com/SHINTRANET-Lab/pcsc-rs/compare/v0.25.0...v0.26.0) (2026-11-17)
 
 
