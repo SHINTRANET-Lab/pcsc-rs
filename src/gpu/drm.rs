@@ -76,7 +76,7 @@ impl Card {
         let driver = driver.file_name()?.to_str()?.to_owned();
         if !matches!(
             driver.as_str(),
-            "amdgpu" | "i915" | "xe" | "mgag200" | "ast"
+            "amdgpu" | "radeon" | "i915" | "xe" | "mgag200" | "ast"
         ) {
             return None;
         }
@@ -112,8 +112,8 @@ impl Card {
             } else {
                 temperature(&self.device)
             },
-            // BMC の VGA (Matrox / ASPEED) には使用率の仕組みがない
-            usage_known: !matches!(self.driver.as_str(), "mgag200" | "ast"),
+            // BMC の VGA (Matrox / ASPEED) と radeon には使用率の仕組みがない
+            usage_known: !matches!(self.driver.as_str(), "mgag200" | "ast" | "radeon"),
         }
     }
 }

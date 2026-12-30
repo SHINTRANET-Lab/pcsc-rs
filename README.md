@@ -348,4 +348,6 @@ $env:PASS = "<PASS>"; .\scripts\android-adb.ps1 install -Hostname 表示した�
   PCSC_HIDE=gpu_usage,temperature
 ```
 
-  GPU 使用率を読めない GPU (MediaTek / Mali の多くや Raspberry Pi、BMC の VGA、Windows XP / Vista / 7 など) だけの PC では、`PCSC_HIDE` を指定しなくても、GPU 使用率は自動で「非公開」になります (0% とは送りません)。
+  GPU 使用率を読めない GPU (MediaTek / Mali の多くや Raspberry Pi、BMC の VGA、`radeon` の古い Radeon、Windows XP / Vista / 7 など) だけの PC では、`PCSC_HIDE` を指定しなくても、GPU 使用率は自動で「非公開」になります (0% とは送りません)。`gpu_name` は独立した項目なので、使用率を隠しても GPU 名はそのまま出ます。
+
+  使用率を読めない GPU が別の GPU と一緒に刺さっている PC では、自動では隠れません。その GPU の使用率は 0% で送られます。まとめて隠したい場合は `PCSC_HIDE=gpu_usage` を指定してください。
